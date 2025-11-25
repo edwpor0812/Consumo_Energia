@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Energético – Simulador</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #e9edf5;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background: #003366;
+        color: white;
+        text-align: center;
+        padding: 20px;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .container {
+        width: 90%;
+        margin: 20px auto;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #003366;
+        margin-top: 10px;
+    }
+
+    #chartContainer {
+        width: 92%;
+        margin: 40px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    #simulatorStatus {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: bold;
+        color: green;
+    }
+
+</style>
+</head>
+
+<body>
+
+<header>
+    Dashboard IoT – Simulador de Consumo Energético
+</header>
+
+<div id="simulatorStatus">SIMULACIÓN ACTIVADA</div>
+
+<div class="container">
+    <div class="card">
+        <h3>Voltaje (V)</h3>
+        <div id="voltaje" class="value">0</div>
+    </div>
+
+    <div class="card">
+        <h3>Corriente (A)</h3>
+        <div id="corriente" class="value">0</div>
+    </div>
+
+    <div class="card">
+        <h3>Potencia (W)</h3>
+        <div id="potencia" class="value">0</div>
+    </div>
+</div>
+
+<div id="chartContainer">
+    <canvas id="powerChart"></canvas>
+</div>
+
+<script>
+// =====================================
+// ELEMENTOS HTML
+// =====================================
+const voltajeHTML = document.getElementById("voltaje");
+const corrienteHTML = document.getElementById("corriente");
+const potenciaHTML = document.getElementById("potencia");
+
+// =====================================
+// CONFIGURACIÓN DEL GRÁFICO
+// =====================================
+const ctx = document.getElementById("powerChart").getContext("2d");
+
+const powerChart = new Chart(ctx, {
+    type: "line",
+    data: {
+        labels: [],
+        datasets: [{
+            label: "Potencia (W)",
+            data: [],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+// =====================================
+// SIMULADOR DE DATOS
+// =====================================
+function generarDatosSimulados() {
+    const voltaje = 110 + Math.random() * 10;   // 110–120V
+    const corriente = 1 + Math.random() * 4;    // 1–5A
+    const potencia = voltaje * corriente;       // W
+
+    voltajeHTML.textContent = voltaje.toFixed(2);
+    corrienteHTML.textContent = corriente.toFixed(2);
+    potenciaHTML.textContent = potencia.toFixed(2);
+
+    // Fecha y hora
+    const timestamp = new Date().toLocaleTimeString();
+
+    // Añadir al gráfico
+    powerChart.data.labels.push(timestamp);
+    powerChart.data.datasets[0].data.push(potencia.toFixed(2));
+
+    // Limitar a 20 puntos
+    if (powerChart.data.labels.length > 20) {
+        powerChart.data.labels.shift();
+        powerChart.data.datasets[0].data.shift();
+    }
+
+    powerChart.update();
+}
+
+// =====================================
+// BUCLE DEL SIMULADOR: cada 2s
+// =====================================
+setInterval(generarDatosSimulados, 2000);
+
+</script>
+
+</body>
+</html>
